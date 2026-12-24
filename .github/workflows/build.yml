@@ -1,5 +1,5 @@
  name: Criar APK da Susu
-  run-name: "Susu v${{ github.run_number }} - ${{ github.event.inputs.novidade || 'atualização' }}"
+run-name: Susu v${{ github.run_number }} - ${{ inputs.novidade || 'atualização' }}
   on:
     workflow_dispatch:
       inputs:
