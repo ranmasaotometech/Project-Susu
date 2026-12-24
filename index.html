@@ -1,4 +1,4 @@
-<!doctype html>
+  <!doctype html>
   <html lang="pt-BR">
   <head>
   <meta charset="utf-8">
@@ -8,21 +8,20 @@
   *{box-sizing:border-box}
   body{margin:0;background:#0d0717;color:#eee6ff;font:15px
   sans-serif;display:flex;flex-direction:column;height:100dvh}
-  input,select,textarea,button{font:inherit;padding:10px;border-radius:10px;border:1px
-  solid #4c2a85;background:#160c28;color:#eee6ff}
+  input,select,textarea,button{font:inherit;padding:10px;border-radius:10px;border:1px solid
+  #4c2a85;background:#160c28;color:#eee6ff}
   button{background:#2a1650}
   [hidden]{display:none!important}
-  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10
-  px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px}
   .view{flex:1;overflow:auto;padding:0 10px 10px;min-height:0}
   #core{text-align:center;margin:18px 0 8px}
   .ring{width:110px;height:110px;margin:0 auto 8px;border-radius:50%;border:3px solid
-  #a855f7;outline:2px dashed #4c2a85;outline-offset:8px;display:flex;align-items:center;j
-  ustify-content:center;font-size:40px;color:#fff}
+  #a855f7;outline:2px dashed #4c2a85;outline-offset:8px;display:flex;align-items:center;justify-content:
+  center;font-size:40px;color:#fff}
   .accent{color:#c084fc}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-  .m{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border-radius:12px;margin:6
-  px 0;background:#1d1033;border:1px solid #33205c}
+  .m{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border-radius:12px;margin:6px
+  0;background:#1d1033;border:1px solid #33205c}
   .u{background:#3b1d73}
   form{display:flex;gap:6px;padding:10px;border-top:1px solid #33205c}
   textarea{flex:1;min-width:0;resize:none}
@@ -34,17 +33,16 @@
   </style>
   </head>
   <body>
-  <header><button id="bChats" type="button">☰</button><strong>Project
-  Susu</strong><button id="bCfg" type="button">⚙</button></header>
+  <header><button id="bChats" type="button">&#9776;</button><strong>Project Susu</strong><button
+  id="bCfg" type="button">&#9881;</button></header>
   <main id="vHome" class="view">
   <div id="core"><div class="ring">S</div><div id="hello"></div><div id="status"
   class="accent">Offline</div></div>
   <div id="shortcuts" class="grid">
-  <button type="button" data-t="Me ajude com um mod do Minecraft: ">⛏ Mods</button>
-  <button type="button" data-t="Me ajude com meu jogo no Roblox: ">🎮 Roblox</button>
-  <button type="button" data-t="Me ajude com afiliados do Mercado Livre: ">🔗
-  Afiliados</button>
-  <button type="button" data-t="Crie um alarme às ">⏰ Alarmes</button>
+  <button type="button" data-t="Me ajude com um mod do Minecraft: ">&#9935; Mods</button>
+  <button type="button" data-t="Me ajude com meu jogo no Roblox: ">&#127914; Roblox</button>
+  <button type="button" data-t="Me ajude com afiliados do Mercado Livre: ">&#128277; Afiliados</button>
+  <button type="button" data-t="Crie um alarme às ">&#9200; Alarmes</button>
   </div>
   <div id="chat"></div>
   </main>
@@ -57,19 +55,17 @@
   <h3>IA (FreeLLMAPI)</h3>
   <input id="fll_url" type="text" class="full" placeholder="URL base do FreeLLMAPI (ex:
   http://localhost:3001/v1)">
-  <input id="fll_key" type="password" class="full" placeholder="Chave unificada do
-  FreeLLMAPI">
-  <input id="fll_model" type="text" class="full" placeholder="Modelo (ex: auto,
-  claude-sonnet-4, gemini-flash)">
+  <input id="fll_key" type="password" class="full" placeholder="Chave unificada do FreeLLMAPI">
+  <input id="fll_model" type="text" class="full" placeholder="Modelo (ex: auto, claude-sonnet-4,
+  gemini-flash)">
   <button id="fll_connect" type="button" class="full">Conectar FreeLLMAPI</button>
   <div id="fll_info" class="accent"></div>
   <h3>Backup na nuvem</h3>
   <input id="cloud_url" type="text" class="full" placeholder="URL da API de backup (ex:
   https://seu-projeto.supabase.co)">
-  <input id="cloud_key" type="password" class="full" placeholder="Chave da API de
-  backup">
-  <div class="tip">Memória e conversas são salvas no celular e enviadas para a nuvem.
-  Chaves de IA nunca saem do app.</div>
+  <input id="cloud_key" type="password" class="full" placeholder="Chave da API de backup">
+  <div class="tip">Memória e conversas são salvas no celular e enviadas para a nuvem. Chaves de IA nunca
+   saem do app.</div>
   <button id="cloud_connect" type="button" class="full">Conectar backup</button>
   <div id="cloud_info" class="accent"></div>
   <h3>Voz</h3>
@@ -79,27 +75,24 @@
   <button id="forget" type="button" class="full">Apagar toda a memória</button>
   </section>
   <form id="f">
-  <button type="button" id="mic">🎤</button>
+  <button type="button" id="mic">&#127925;</button>
   <textarea id="text" rows="2" placeholder="Digite um comando..."></textarea>
-  <button>➤</button>
+  <button>&#10140;</button>
   </form>
   <script>
-  const SYSTEM = "Você é a Project Susu, assistente pessoal no estilo Jarvis. Chame o
-  usuário de Lord. Ajude em qualquer assunto permitido. Se ele pedir para lembrar algo,
-  termine com uma linha [[LEMBRAR fato]]; nunca guarde senhas, chaves ou documentos.
-  Quando ele mandar, faça direto o que estiver ao seu alcance, sem enrolar. Recuse o que
-  for perigoso ou ilegal e avise antes de algo que apague dados ou gaste dinheiro.
-  Responda em português, direto ao ponto. Ajude com mods de Minecraft (instalação e
-  erros) e tarefas diárias. Você pode criar alarmes, timers e abrir apps. Só quando o
-  usuário pedir, termine a resposta com uma única linha de ação (uma por vez), neste
-  formato exato: [[ALARME HH:MM]] ou [[TIMER segundos]] ou [[ABRIR nome do app]]. A ação
-  só acontece se ele confirmar, então não diga que já foi feita. Para o resto, você não
-  controla o celular: oriente passo a passo. Lembre de fazer cópia dos mundos antes de
-  mexer.";
+  const SYSTEM = "Você é a Project Susu, assistente pessoal no estilo Jarvis. Chame o usuário de Lord.
+  Ajude em qualquer assunto permitido. Se ele pedir para lembrar algo, termine com uma linha [[LEMBRAR
+  fato]]; nunca guarde senhas, chaves ou documentos. Quando ele mandar, faça direto o que estiver ao seu
+   alcance, sem enrolar. Recuse o que for perigoso ou ilegal e avise antes de algo que apague dados ou
+  gaste dinheiro. Responda em português, direto ao ponto. Ajude com mods de Minecraft (instalação e
+  erros) e tarefas diárias. Você pode criar alarmes, timers e abrir apps. Só quando o usuário pedir,
+  termine a resposta com uma única linha de ação (uma por vez), neste formato exato: [[ALARME HH:MM]] ou
+   [[TIMER segundos]] ou [[ABRIR nome do app]]. A ação só acontece se ele confirmar, então não diga que
+  já foi feita. Para o resto, você não controla o celular: oriente passo a passo. Lembre de fazer cópia
+  dos mundos antes de mexer.";
   const $ = id => document.getElementById(id);
   let memory = [], chats = [], current = null;
-  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; }
-  };
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   try { memory = JSON.parse(read("memory")) || []; } catch (e) {}
   try { chats = JSON.parse(read("chats")) || []; } catch (e) {}
@@ -108,10 +101,11 @@
   let voiceOn = read("voiceOn") !== "0";
   let fll = { url: "", key: "", model: "auto" };
   let cloud = { url: "", key: "" };
-  function fllBase() { return (fll.url || "").replace(/\/+$/, "") + "/chat/completions";
-  }
+
+  function fllBase() { return (fll.url || "").replace(/\/+$/, "") + "/chat/completions"; }
   function fllKey() { return fll.key; }
   function fllModel() { return fll.model || "auto"; }
+
   function show(text, cls) {
     const d = document.createElement("div");
     d.className = "m " + (cls || "");
@@ -121,14 +115,14 @@
     $("vHome").scrollTop = $("vHome").scrollHeight;
     return d;
   }
+
   async function fetchJson(url, body) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 30000);
     try {
       const r = await fetch(url, {
         method: "POST",
-        headers: {"Content-Type": "application/json", "Authorization": "Bearer " +
-  cloud.key},
+        headers: {"Content-Type": "application/json", "Authorization": "Bearer " + cloud.key},
         signal: stop.signal,
         body: JSON.stringify(body)
       });
@@ -139,34 +133,33 @@
       throw e.name === "AbortError" ? new Error("demorou mais de 30 s") : e;
     } finally { clearTimeout(timer); }
   }
+
   async function askFll(text) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 60000);
     try {
       const r = await fetch(fllBase(), {
         method: "POST",
-        headers: {"Content-Type": "application/json", "Authorization": "Bearer " +
-  fllKey()},
+        headers: {"Content-Type": "application/json", "Authorization": "Bearer " + fllKey()},
         signal: stop.signal,
         body: JSON.stringify({
           model: fllModel(),
           messages: [
-            {role: "system", content: SYSTEM + " O que você lembra sobre ele: " +
-  (memory.join("; ") || "nada ainda")},
-            ...(current?.msgs || []).slice(-20).map(m => ({role: m.role, content:
-  m.content})),
+            {role: "system", content: SYSTEM + " O que você lembra sobre ele: " + (memory.join("; ") ||
+  "nada ainda")},
+            ...(current?.msgs || []).slice(-20).map(m => ({role: m.role, content: m.content})),
             {role: "user", content: text}
           ]
         })
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error?.message || r.status);
-      return j.choices?.[0]?.message?.content?.replace(/\[[\s\S]*?\/think\]/g, "").trim()
-   || "";
+      return j.choices?.[0]?.message?.content?.replace(/\[[\s\S]*?\/think\]/g, "").trim() || "";
     } catch (e) {
       throw e.name === "AbortError" ? new Error("demorou mais de 60 s") : e;
     } finally { clearTimeout(timer); }
   }
+
   async function cloudPush() {
     if (!cloud.url || !cloud.key) return;
     try {
@@ -176,6 +169,7 @@
       $("cloud_info").textContent = "Backup falhou: " + e.message;
     }
   }
+
   async function cloudPull() {
     if (!cloud.url || !cloud.key) return;
     try {
@@ -187,6 +181,7 @@
       $("cloud_info").textContent = "Restauração falhou: " + e.message;
     }
   }
+
   function view(name) {
     for (const v of ["vHome", "vChats", "vCfg"]) $(v).hidden = v !== name;
     $("f").hidden = name !== "vHome";
@@ -196,8 +191,8 @@
     current = c;
     $("chat").replaceChildren();
     $("core").hidden = $("shortcuts").hidden = false;
-    for (const m of c?.msgs || []) show(m.role === "user" ? m.content : strip(m.content),
-   m.role === "user" ? "u" : "");
+    for (const m of c?.msgs || []) show(m.role === "user" ? m.content : strip(m.content), m.role ===
+  "user" ? "u" : "");
     view("vHome");
   }
   function item(parent, label, open, remove) {
@@ -208,14 +203,13 @@
     a.textContent = label;
     x.textContent = "✕";
     a.onclick = open;
-    x.onclick = () => { if (x.textContent === "✕") x.textContent = "Apagar?"; else
-  remove(); };
+    x.onclick = () => { if (x.textContent === "✕") x.textContent = "Apagar?"; else remove(); };
     row.appendChild(a); row.appendChild(x); parent.appendChild(row);
   }
   function listChats() {
     $("list").replaceChildren();
-    for (const c of chats) item($("list"), c.title + " · " + c.date, () => { if (!busy)
-  openChat(c); }, () => {
+    for (const c of chats) item($("list"), c.title + " · " + c.date, () => { if (!busy) openChat(c); },
+  () => {
       if (busy) return;
       chats = chats.filter(o => o !== c); saveChats(); cloudPush();
       if (current === c) { openChat(null); view("vChats"); }
@@ -225,11 +219,12 @@
   function listMemory() {
     $("mem").replaceChildren();
     if (!memory.length) $("mem").textContent = "Nada guardado ainda.";
-    memory.forEach((t, n) => item($("mem"), t, () => {}, () => { memory.splice(n, 1);
-  saveMemory(); cloudPush(); listMemory(); }));
+    memory.forEach((t, n) => item($("mem"), t, () => {}, () => { memory.splice(n, 1); saveMemory();
+  cloudPush(); listMemory(); }));
   }
-  const voiceLabel = () => { $("tVoice").textContent = "Resposta falada: " + (voiceOn ?
-  "ligada" : "desligada"); };
+  const voiceLabel = () => { $("tVoice").textContent = "Resposta falada: " + (voiceOn ? "ligada" :
+  "desligada"); };
+
   async function connectFll() {
     fll.url = $("fll_url").value.trim();
     fll.key = $("fll_key").value.trim();
@@ -237,8 +232,7 @@
     write("fll_url", fll.url);
     write("fll_key", fll.key);
     write("fll_model", fll.model);
-    if (!fll.url || !fll.key) { $("fll_info").textContent = "Preencha URL e chave.";
-  return; }
+    if (!fll.url || !fll.key) { $("fll_info").textContent = "Preencha URL e chave."; return; }
     try {
       await askFll("Olá");
       $("status").textContent = "Online · FreeLLMAPI";
@@ -248,30 +242,31 @@
       $("fll_info").textContent = "Falhou: " + e.message;
     }
   }
+
   async function connectCloud() {
     cloud.url = $("cloud_url").value.trim();
     cloud.key = $("cloud_key").value.trim();
     write("cloud_url", cloud.url);
     write("cloud_key", cloud.key);
-    if (!cloud.url || !cloud.key) { $("cloud_info").textContent = "Preencha URL e
-  chave."; return; }
+    if (!cloud.url || !cloud.key) { $("cloud_info").textContent = "Preencha URL e chave."; return; }
     await cloudPull();
   }
+
   $("fll_connect").onclick = connectFll;
   $("cloud_connect").onclick = connectCloud;
-  $("bChats").onclick = () => { if ($("vChats").hidden) { listChats(); view("vChats"); }
-  else view("vHome"); };
-  $("bCfg").onclick = () => { if ($("vCfg").hidden) { listMemory(); view("vCfg"); } else
+  $("bChats").onclick = () => { if ($("vChats").hidden) { listChats(); view("vChats"); } else
   view("vHome"); };
+  $("bCfg").onclick = () => { if ($("vCfg").hidden) { listMemory(); view("vCfg"); } else view("vHome");
+  };
   $("new").onclick = () => { if (!busy) openChat(null); };
-  $("tVoice").onclick = () => { voiceOn = !voiceOn; write("voiceOn", voiceOn ? "1" :
-  "0"); voiceLabel(); };
-  for (const b of document.querySelectorAll("[data-t]")) b.onclick = () => {
-  $("text").value = b.getAttribute("data-t"); $("text").focus(); };
+  $("tVoice").onclick = () => { voiceOn = !voiceOn; write("voiceOn", voiceOn ? "1" : "0"); voiceLabel();
+   };
+  for (const b of document.querySelectorAll("[data-t]")) b.onclick = () => { $("text").value =
+  b.getAttribute("data-t"); $("text").focus(); };
   function voice(t) { $("text").value = t; $("f").requestSubmit(); }
-  $("mic").onclick = () => window.Susu ? Susu.listen() : show("A voz só funciona no
-  app.");
+  $("mic").onclick = () => window.Susu ? Susu.listen() : show("A voz só funciona no app.");
   $("forget").onclick = () => { memory = []; saveMemory(); cloudPush(); listMemory(); };
+
   let busy = false;
   $("f").onsubmit = async ev => {
     ev.preventDefault();
@@ -285,18 +280,15 @@
     try {
       const answer = await askFll(text);
       if (!answer) throw new Error("resposta vazia");
-      for (const m of answer.matchAll(/\[\[LEMBRAR ([^\]]+)\]\]/g))
-  memory.push(m[1].trim());
+      for (const m of answer.matchAll(/\[\[LEMBRAR ([^\]]+)\]\]/g)) memory.push(m[1].trim());
       memory = memory.slice(-50);
       saveMemory(); cloudPush();
       if (!current) {
-        current = {title: text.slice(0, 30), date: new
-  Date().toLocaleDateString("pt-BR"), msgs: []};
+        current = {title: text.slice(0, 30), date: new Date().toLocaleDateString("pt-BR"), msgs: []};
         chats.unshift(current);
         chats = chats.slice(0, 30);
       }
-      current.msgs.push({role: "user", content: text}, {role: "assistant", content:
-  answer});
+      current.msgs.push({role: "user", content: text}, {role: "assistant", content: answer});
       current.msgs = current.msgs.slice(-60);
       saveChats(); cloudPush();
       const clean = answer.replace(/\[\[[^\]]*\]\]/g, "").trim() || "Certo, Lord.";
@@ -311,9 +303,10 @@
       busy = false;
     }
   };
+
   const hour = new Date().getHours();
-  $("hello").textContent = (hour >= 5 && hour < 12 ? "Bom dia" : hour >= 12 && hour < 18
-  ? "Boa tarde" : "Boa noite") + ", Lord";
+  $("hello").textContent = (hour >= 5 && hour < 12 ? "Bom dia" : hour >= 12 && hour < 18 ? "Boa tarde" :
+   "Boa noite") + ", Lord";
   voiceLabel();
   $("fll_url").value = read("fll_url") || "";
   $("fll_key").value = read("fll_key") || "";
