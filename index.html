@@ -1,4 +1,4 @@
-  <!doctype html>
+<!doctype html>
   <html lang="pt-BR">
   <head>
   <meta charset="utf-8">
@@ -53,19 +53,17 @@
   </section>
   <section id="vCfg" class="view" hidden>
   <h3>IA (FreeLLMAPI)</h3>
-  <input id="fll_url" type="text" class="full" placeholder="URL base do FreeLLMAPI (ex:
-  http://localhost:3001/v1)">
+  <input id="fll_url" type="text" class="full" placeholder="URL base com HTTPS (ex:
+  https://seu-dominio.com/v1)">
   <input id="fll_key" type="password" class="full" placeholder="Chave unificada do FreeLLMAPI">
-  <input id="fll_model" type="text" class="full" placeholder="Modelo (ex: auto, claude-sonnet-4,
-  gemini-flash)">
+  <input id="fll_model" type="text" class="full" placeholder="Modelo (ex: auto, claude-sonnet-4)">
   <button id="fll_connect" type="button" class="full">Conectar FreeLLMAPI</button>
   <div id="fll_info" class="accent"></div>
   <h3>Backup na nuvem</h3>
-  <input id="cloud_url" type="text" class="full" placeholder="URL da API de backup (ex:
-  https://seu-projeto.supabase.co)">
-  <input id="cloud_key" type="password" class="full" placeholder="Chave da API de backup">
-  <div class="tip">Memória e conversas são salvas no celular e enviadas para a nuvem. Chaves de IA nunca
-   saem do app.</div>
+  <input id="cloud_url" type="text" class="full" placeholder="URL do servidor de backup (ex:
+  https://seu-backup.onrender.com)">
+  <input id="cloud_key" type="password" class="full" placeholder="Chave do backup">
+  <div class="tip">Memória e conversas salvas no celular e enviadas para seu servidor de backup.</div>
   <button id="cloud_connect" type="button" class="full">Conectar backup</button>
   <div id="cloud_info" class="accent"></div>
   <h3>Voz</h3>
@@ -80,7 +78,7 @@
   <button>&#10140;</button>
   </form>
   <script>
-  const SYSTEM = "Você é a Project Susu, assistente pessoal no estilo Jarvis. Chame o usuário de Lord.
+  const SYSTEM = `Você é a Project Susu, assistente pessoal no estilo Jarvis. Chame o usuário de Lord.
   Ajude em qualquer assunto permitido. Se ele pedir para lembrar algo, termine com uma linha [[LEMBRAR
   fato]]; nunca guarde senhas, chaves ou documentos. Quando ele mandar, faça direto o que estiver ao seu
    alcance, sem enrolar. Recuse o que for perigoso ou ilegal e avise antes de algo que apague dados ou
@@ -89,7 +87,7 @@
   termine a resposta com uma única linha de ação (uma por vez), neste formato exato: [[ALARME HH:MM]] ou
    [[TIMER segundos]] ou [[ABRIR nome do app]]. A ação só acontece se ele confirmar, então não diga que
   já foi feita. Para o resto, você não controla o celular: oriente passo a passo. Lembre de fazer cópia
-  dos mundos antes de mexer.";
+  dos mundos antes de mexer.`;
   const $ = id => document.getElementById(id);
   let memory = [], chats = [], current = null;
   const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -173,7 +171,11 @@
   async function cloudPull() {
     if (!cloud.url || !cloud.key) return;
     try {
-      const j = await fetchJson(cloud.url + "/backup", {get: true});
+      const r = await fetch(cloud.url + "/backup", {
+        headers: {"Authorization": "Bearer " + cloud.key}
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || j.message || r.status);
       if (j.memory) { memory = j.memory; saveMemory(); listMemory(); }
       if (j.chats) { chats = j.chats; saveChats(); listChats(); }
       $("cloud_info").textContent = "Backup restaurado.";
