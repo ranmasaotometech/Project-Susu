@@ -23,7 +23,7 @@
             mkdir -p app/src/main/java/com/susu/app app/src/main/assets
             cp index.html app/src/main/assets/
             sed -i 's|Project Susu</strong>|Project Susu v${{ github.run_number }}</strong>|'
-  app/src/main/assets/index.html
+   app/src/main/assets/index.html
             mkdir -p app/src/main/res/drawable
             cat > app/src/main/res/drawable/icon.xml <<'EOF'
             <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
