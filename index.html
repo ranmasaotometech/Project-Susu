@@ -14,7 +14,7 @@ button{background:#2e7d32;border:0}
 #chat{flex:1;overflow:auto;padding:10px}
 .m{white-space:pre-wrap;padding:10px;border-radius:10px;margin:6px 0;background:#262626}
 .u{background:#1b3a1e}
-textarea{flex:1;min-width:0;resize:none}
+textarea{flex:1 1 100%;min-width:0;resize:none}
 </style>
 </head>
 <body>
@@ -26,13 +26,21 @@ textarea{flex:1;min-width:0;resize:none}
 <div id="chat"></div>
 <form id="f">
 <textarea id="text" rows="2" placeholder="Escreva ou cole o erro do mod"></textarea>
+<button type="button" id="mic">🎤 Falar</button>
 <button>Enviar</button>
+<button type="button" id="forget">Apagar memória</button>
 </form>
 <script>
 const API = "https://generativelanguage.googleapis.com/v1beta/";
-const SYSTEM = "Você é a Project Susu, assistente pessoal do usuário. Quando ele mandar, faça direto o que estiver ao seu alcance, sem enrolar. Recuse o que for perigoso ou ilegal e avise antes de algo que apague dados ou gaste dinheiro. Responda em português, direto ao ponto. Ajude com mods de Minecraft (instalação e erros) e tarefas diárias. Você não controla o celular: oriente passo a passo. Lembre de fazer cópia dos mundos antes de mexer.";
+const SYSTEM = "Você é a Project Susu, assistente pessoal no estilo Jarvis. Chame o usuário de Lord. Ajude em qualquer assunto permitido. Se ele pedir para lembrar algo, termine com uma linha [[LEMBRAR fato]]; nunca guarde senhas, chaves ou documentos. Quando ele mandar, faça direto o que estiver ao seu alcance, sem enrolar. Recuse o que for perigoso ou ilegal e avise antes de algo que apague dados ou gaste dinheiro. Responda em português, direto ao ponto. Ajude com mods de Minecraft (instalação e erros) e tarefas diárias. Você pode criar alarmes, timers e abrir apps. Só quando o usuário pedir, termine a resposta com uma única linha de ação (uma por vez), neste formato exato: [[ALARME HH:MM]] ou [[TIMER segundos]] ou [[ABRIR nome do app]]. A ação só acontece se ele confirmar, então não diga que já foi feita. Para o resto, você não controla o celular: oriente passo a passo. Lembre de fazer cópia dos mundos antes de mexer.";
 const $ = id => document.getElementById(id);
 let history = [];
+let memory = [];
+try { memory = JSON.parse(localStorage.getItem("memory")) || []; } catch (e) {}
+const save = () => { try { localStorage.setItem("memory", JSON.stringify(memory)); } catch (e) {} };
+function voice(t) { $("text").value = t; $("f").requestSubmit(); }
+$("mic").onclick = () => window.Susu ? Susu.listen() : show("A voz só funciona no app.");
+$("forget").onclick = () => { memory = []; history = []; save(); show("Memória apagada."); };
 
 function show(text, cls) {
   const d = document.createElement("div");
@@ -75,12 +83,19 @@ $("f").onsubmit = async ev => {
   const turn = {role: "user", parts: [{text}]};
   try {
     const j = await call($("model").value + ":generateContent", {
-      systemInstruction: {parts: [{text: SYSTEM}]},
+      systemInstruction: {parts: [{text: SYSTEM + " O que você lembra sobre ele: " + (memory.join("; ") || "nada ainda")}]},
       contents: [...history, turn]
     });
     const answer = j.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "Sem resposta.";
     history.push(turn, {role: "model", parts: [{text: answer}]});
-    wait.textContent = answer;
+    for (const m of answer.matchAll(/\[\[LEMBRAR ([^\]]+)\]\]/g)) memory.push(m[1].trim());
+    memory = memory.slice(-50);
+    save();
+    const clean = answer.replace(/\[\[[^\]]*\]\]/g, "").trim() || "Certo, Lord.";
+    wait.textContent = clean;
+    if (window.Susu) Susu.speak(clean);
+    const cmd = answer.match(/\[\[(ALARME|TIMER|ABRIR) ([^\]]+)\]\]/);
+    if (cmd && window.Susu) Susu.run(cmd[1], cmd[2].trim());
   } catch (e) { wait.textContent = "Erro: " + e.message; }
 };
 
