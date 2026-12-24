@@ -6,100 +6,271 @@
 <title>Project Susu</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:#eee;font:16px sans-serif;display:flex;flex-direction:column;height:100dvh}
-header,form{padding:10px;display:flex;gap:6px;flex-wrap:wrap;background:#1c1c1c}
-input,select,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#eee}
-button{background:#2e7d32;border:0}
-#key,#model{flex:1;min-width:0}
-#chat{flex:1;overflow:auto;padding:10px}
-.m{white-space:pre-wrap;padding:10px;border-radius:10px;margin:6px 0;background:#262626}
-.u{background:#1b3a1e}
-textarea{flex:1 1 100%;min-width:0;resize:none}
+body{margin:0;background:#0d0717;color:#eee6ff;font:15px sans-serif;display:flex;flex-direction:column;height:100dvh}
+input,select,textarea,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #4c2a85;background:#160c28;color:#eee6ff}
+button{background:#2a1650}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px}
+.view{flex:1;overflow:auto;padding:0 10px 10px;min-height:0}
+#core{text-align:center;margin:18px 0 8px}
+.ring{width:110px;height:110px;margin:0 auto 8px;border-radius:50%;border:3px solid #a855f7;outline:2px dashed #4c2a85;outline-offset:8px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff}
+.accent{color:#c084fc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border-radius:12px;margin:6px 0;background:#1d1033;border:1px solid #33205c}
+.u{background:#3b1d73}
+form{display:flex;gap:6px;padding:10px;border-top:1px solid #33205c}
+textarea{flex:1;min-width:0;resize:none}
+.row{display:flex;gap:6px;margin:6px 0}
+.row>:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+h3{margin:14px 0 4px;font-size:15px;color:#c084fc}
+.full{width:100%;margin:4px 0}
 </style>
 </head>
 <body>
-<header><strong style="width:100%">Project Susu</strong>
-<input id="key" type="password" placeholder="Cole sua chave do Gemini">
-<button id="connect" type="button">Conectar</button>
-<select id="model"></select>
-</header>
+<header><button id="bChats" type="button">☰</button><strong>Project Susu</strong><button id="bCfg" type="button">⚙</button></header>
+<main id="vHome" class="view">
+<div id="core"><div class="ring">S</div><div id="hello"></div><div id="status" class="accent">Offline</div></div>
+<div id="shortcuts" class="grid">
+<button type="button" data-t="Me ajude com um mod do Minecraft: ">⛏ Mods</button>
+<button type="button" data-t="Me ajude com meu jogo no Roblox: ">🎮 Roblox</button>
+<button type="button" data-t="Me ajude com afiliados do Mercado Livre: ">🔗 Afiliados</button>
+<button type="button" data-t="Crie um alarme às ">⏰ Alarmes</button>
+</div>
 <div id="chat"></div>
+</main>
+<section id="vChats" class="view" hidden>
+<button id="new" type="button" class="full">+ Nova conversa</button>
+<div id="list"></div>
+</section>
+<section id="vCfg" class="view" hidden>
+<h3>IA</h3>
+<select id="prov" class="full"><option value="auto">Automático</option><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option></select>
+<select id="model" class="full" hidden></select>
+<h3>Voz</h3>
+<button id="tVoice" type="button" class="full"></button>
+<h3>Chaves das IAs</h3>
+<input id="k_gemini" type="password" class="full" placeholder="Chave do Gemini">
+<input id="k_groq" type="password" class="full" placeholder="Chave do Groq">
+<input id="k_openrouter" type="password" class="full" placeholder="Chave do OpenRouter">
+<button id="connect" type="button" class="full">Conectar</button>
+<div id="info" class="accent"></div>
+<h3>Memória</h3>
+<div id="mem"></div>
+<button id="forget" type="button" class="full">Apagar toda a memória</button>
+</section>
 <form id="f">
-<textarea id="text" rows="2" placeholder="Escreva ou cole o erro do mod"></textarea>
-<button type="button" id="mic">🎤 Falar</button>
-<button>Enviar</button>
-<button type="button" id="forget">Apagar memória</button>
+<button type="button" id="mic">🎤</button>
+<textarea id="text" rows="2" placeholder="Digite um comando..."></textarea>
+<button>➤</button>
 </form>
 <script>
-const API = "https://generativelanguage.googleapis.com/v1beta/";
 const SYSTEM = "Você é a Project Susu, assistente pessoal no estilo Jarvis. Chame o usuário de Lord. Ajude em qualquer assunto permitido. Se ele pedir para lembrar algo, termine com uma linha [[LEMBRAR fato]]; nunca guarde senhas, chaves ou documentos. Quando ele mandar, faça direto o que estiver ao seu alcance, sem enrolar. Recuse o que for perigoso ou ilegal e avise antes de algo que apague dados ou gaste dinheiro. Responda em português, direto ao ponto. Ajude com mods de Minecraft (instalação e erros) e tarefas diárias. Você pode criar alarmes, timers e abrir apps. Só quando o usuário pedir, termine a resposta com uma única linha de ação (uma por vez), neste formato exato: [[ALARME HH:MM]] ou [[TIMER segundos]] ou [[ABRIR nome do app]]. A ação só acontece se ele confirmar, então não diga que já foi feita. Para o resto, você não controla o celular: oriente passo a passo. Lembre de fazer cópia dos mundos antes de mexer.";
 const $ = id => document.getElementById(id);
-let history = [];
-let memory = [];
-try { memory = JSON.parse(localStorage.getItem("memory")) || []; } catch (e) {}
-const save = () => { try { localStorage.setItem("memory", JSON.stringify(memory)); } catch (e) {} };
-function voice(t) { $("text").value = t; $("f").requestSubmit(); }
-$("mic").onclick = () => window.Susu ? Susu.listen() : show("A voz só funciona no app.");
-$("forget").onclick = () => { memory = []; history = []; save(); show("Memória apagada."); };
+const NAMES = {gemini: "Gemini", groq: "Groq", openrouter: "OpenRouter"};
+const BASE = {gemini: "https://generativelanguage.googleapis.com/v1beta/", groq: "https://api.groq.com/openai/v1/", openrouter: "https://openrouter.ai/api/v1/"};
+let memory = [], models = {}, cooldown = {}, chats = [], current = null;
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+try { memory = JSON.parse(read("memory")) || []; } catch (e) {}
+try { chats = JSON.parse(read("chats")) || []; } catch (e) {}
+const saveChats = () => write("chats", JSON.stringify(chats));
+let voiceOn = read("voiceOn") !== "0";
+const key = p => $("k_" + p).value.trim();
 
 function show(text, cls) {
   const d = document.createElement("div");
   d.className = "m " + (cls || "");
   d.textContent = text;
   $("chat").appendChild(d);
-  $("chat").scrollTop = $("chat").scrollHeight;
+  $("core").hidden = $("shortcuts").hidden = true;
+  $("vHome").scrollTop = $("vHome").scrollHeight;
   return d;
 }
 
-async function call(path, body) {
-  const r = await fetch(API + path, {
-    method: body ? "POST" : "GET",
-    headers: {"x-goog-api-key": $("key").value.trim(), "Content-Type": "application/json"},
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || r.status);
-  return j;
+async function call(p, path, body) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 30000);
+  const headers = {"Content-Type": "application/json"};
+  if (p === "gemini") headers["x-goog-api-key"] = key(p);
+  else headers.Authorization = "Bearer " + key(p);
+  try {
+    const r = await fetch(BASE[p] + path, {method: body ? "POST" : "GET", headers, signal: stop.signal, body: body ? JSON.stringify(body) : undefined});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error?.message || r.status);
+    return j;
+  } catch (e) {
+    throw e.name === "AbortError" ? new Error("demorou mais de 30 s") : e;
+  } finally { clearTimeout(timer); }
 }
 
-$("connect").onclick = async () => {
-  try {
-    const j = await call("models?pageSize=200");
-    const list = j.models.filter(m => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash") && !/image|tts|audio|live/.test(m.name));
-    $("model").replaceChildren(...list.reverse().map(m => new Option(m.displayName, m.name)));
-    try { localStorage.setItem("key", $("key").value.trim()); } catch (e) {}
-    show("Conectado. Se um modelo der erro, escolha outro na lista.");
-  } catch (e) { show("Erro: " + e.message); }
-};
+async function load(p) {
+  if (p === "gemini") {
+    const j = await call(p, "models?pageSize=200");
+    return j.models.filter(m => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash") && !/image|tts|audio|live/.test(m.name)).map(m => m.name).reverse();
+  }
+  if (p === "openrouter") await call(p, "key");
+  const j = await call(p, "models");
+  let ids = j.data.map(m => m.id);
+  if (p === "openrouter") ids = ids.filter(id => id.endsWith(":free"));
+  return ids.filter(id => !/whisper|tts|guard|orpheus|compound|embed|safety/i.test(id));
+}
 
+// Escolhe o modelo: perguntas difíceis pedem um mais forte; as simples, um mais rápido.
+function pick(p, hard) {
+  const list = models[p];
+  const stable = list.filter(m => !/preview|exp/.test(m));
+  const pool = stable.length ? stable : list;
+  const want = {gemini: hard ? /flash(?!.*lite)/ : /flash-lite/, groq: hard ? /70b|120b/ : /instant|8b|20b/, openrouter: /llama|gpt-oss|qwen|gemma/}[p];
+  return pool.find(m => want.test(m)) || pool[0];
+}
+
+function order(hard) {
+  const pref = hard ? ["gemini", "groq", "openrouter"] : ["groq", "gemini", "openrouter"];
+  const ready = pref.filter(p => models[p]?.length);
+  const rested = ready.filter(p => !(cooldown[p] > Date.now()));
+  return rested.length ? rested : ready;
+}
+
+async function ask(p, model, text) {
+  const system = SYSTEM + " O que você lembra sobre ele: " + (memory.join("; ") || "nada ainda");
+  const past = (current?.msgs || []).slice(-20).map(m => ({role: m.role, content: m.content}));
+  const msgs = [...past, {role: "user", content: text}];
+  if (p === "gemini") {
+    const j = await call(p, model + ":generateContent", {
+      systemInstruction: {parts: [{text: system}]},
+      contents: msgs.map(m => ({role: m.role === "user" ? "user" : "model", parts: [{text: m.content}]}))
+    });
+    return j.candidates?.[0]?.content?.parts?.filter(x => !x.thought).map(x => x.text || "").join("");
+  }
+  const j = await call(p, "chat/completions", {model, messages: [{role: "system", content: system}, ...msgs]});
+  return j.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+}
+
+function view(name) {
+  for (const v of ["vHome", "vChats", "vCfg"]) $(v).hidden = v !== name;
+  $("f").hidden = name !== "vHome";
+}
+const strip = t => t.replace(/\[\[[^\]]*\]\]/g, "").trim() || "Certo, Lord.";
+function openChat(c) {
+  current = c;
+  $("chat").replaceChildren();
+  $("core").hidden = $("shortcuts").hidden = false;
+  for (const m of c?.msgs || []) show(m.role === "user" ? m.content : strip(m.content), m.role === "user" ? "u" : "");
+  view("vHome");
+}
+function item(parent, label, open, remove) {
+  const row = document.createElement("div"), a = document.createElement("button"), x = document.createElement("button");
+  row.className = "row";
+  a.type = x.type = "button";
+  a.textContent = label;
+  x.textContent = "✕";
+  a.onclick = open;
+  x.onclick = () => { if (x.textContent === "✕") x.textContent = "Apagar?"; else remove(); };
+  row.appendChild(a); row.appendChild(x); parent.appendChild(row);
+}
+function listChats() {
+  $("list").replaceChildren();
+  for (const c of chats) item($("list"), c.title + " · " + c.date, () => { if (!busy) openChat(c); }, () => {
+    if (busy) return;
+    chats = chats.filter(o => o !== c); saveChats();
+    if (current === c) { openChat(null); view("vChats"); }
+    listChats();
+  });
+}
+function listMemory() {
+  $("mem").replaceChildren();
+  if (!memory.length) $("mem").textContent = "Nada guardado ainda.";
+  memory.forEach((t, n) => item($("mem"), t, () => {}, () => { memory.splice(n, 1); write("memory", JSON.stringify(memory)); listMemory(); }));
+}
+const voiceLabel = () => { $("tVoice").textContent = "Resposta falada: " + (voiceOn ? "ligada" : "desligada"); };
+
+function fillModels() {
+  const p = $("prov").value;
+  $("model").hidden = p === "auto";
+  if (p !== "auto") {
+    $("model").replaceChildren(...(models[p] || []).map(m => new Option(m.replace("models/", ""), m)));
+    if (models[p]?.length) $("model").value = pick(p, false);
+  }
+}
+
+async function connect() {
+  const done = [];
+  models = {}; cooldown = {};
+  for (const p in NAMES) {
+    write("k_" + p, key(p));
+    if (!key(p)) continue;
+    try { models[p] = await load(p); if (models[p].length) done.push(NAMES[p]); }
+    catch (e) { done.failed = (done.failed || "") + NAMES[p] + " falhou: " + e.message + " "; }
+  }
+  fillModels();
+  $("status").textContent = done.length ? "Online · " + done.join(", ") : "Offline · abra ⚙ e cole uma chave";
+  $("info").textContent = (done.length ? "Conectado: " + done.join(", ") + ". " : "Cole pelo menos uma chave válida. ") + (done.failed || "");
+}
+
+$("connect").onclick = connect;
+$("prov").onchange = fillModels;
+$("bChats").onclick = () => { if ($("vChats").hidden) { listChats(); view("vChats"); } else view("vHome"); };
+$("bCfg").onclick = () => { if ($("vCfg").hidden) { listMemory(); view("vCfg"); } else view("vHome"); };
+$("new").onclick = () => { if (!busy) openChat(null); };
+$("tVoice").onclick = () => { voiceOn = !voiceOn; write("voiceOn", voiceOn ? "1" : "0"); voiceLabel(); };
+for (const b of document.querySelectorAll("[data-t]")) b.onclick = () => { $("text").value = b.getAttribute("data-t"); $("text").focus(); };
+function voice(t) { $("text").value = t; $("f").requestSubmit(); }
+$("mic").onclick = () => window.Susu ? Susu.listen() : show("A voz só funciona no app.");
+$("forget").onclick = () => { memory = []; write("memory", "[]"); listMemory(); };
+
+let busy = false;
 $("f").onsubmit = async ev => {
   ev.preventDefault();
   const text = $("text").value.trim();
-  if (!text) return;
-  if (!$("model").value) return show("Primeiro toque em Conectar.");
+  if (!text || busy) return;
+  const mode = $("prov").value;
+  const hard = text.length > 250 || /erro|error|exception|crash|log|c[oó]digo|script|mod|explique|analis|compare|plano/i.test(text);
+  const list = mode === "auto" ? order(hard) : (models[mode]?.length ? [mode] : []);
+  if (!list.length) return show("Primeiro abra ⚙ e conecte uma chave.");
+  busy = true;
   $("text").value = "";
   show(text, "u");
   const wait = show("Pensando...");
-  const turn = {role: "user", parts: [{text}]};
-  try {
-    const j = await call($("model").value + ":generateContent", {
-      systemInstruction: {parts: [{text: SYSTEM + " O que você lembra sobre ele: " + (memory.join("; ") || "nada ainda")}]},
-      contents: [...history, turn]
-    });
-    const answer = j.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "Sem resposta.";
-    history.push(turn, {role: "model", parts: [{text: answer}]});
-    for (const m of answer.matchAll(/\[\[LEMBRAR ([^\]]+)\]\]/g)) memory.push(m[1].trim());
-    memory = memory.slice(-50);
-    save();
-    const clean = answer.replace(/\[\[[^\]]*\]\]/g, "").trim() || "Certo, Lord.";
-    wait.textContent = clean;
-    if (window.Susu) Susu.speak(clean);
-    const cmd = answer.match(/\[\[(ALARME|TIMER|ABRIR) ([^\]]+)\]\]/);
-    if (cmd && window.Susu) Susu.run(cmd[1], cmd[2].trim());
-  } catch (e) { wait.textContent = "Erro: " + e.message; }
+  const fails = [];
+  for (const p of list) {
+    const model = mode === "auto" ? pick(p, hard) : $("model").value;
+    wait.textContent = "Pensando com " + NAMES[p] + "...";
+    try {
+      const answer = await ask(p, model, text);
+      if (!answer) throw new Error("resposta vazia");
+      for (const m of answer.matchAll(/\[\[LEMBRAR ([^\]]+)\]\]/g)) memory.push(m[1].trim());
+      memory = memory.slice(-50);
+      write("memory", JSON.stringify(memory));
+      if (!current) {
+        current = {title: text.slice(0, 30), date: new Date().toLocaleDateString("pt-BR"), msgs: []};
+        chats.unshift(current);
+        chats = chats.slice(0, 30);
+      }
+      current.msgs.push({role: "user", content: text}, {role: "assistant", content: answer});
+      current.msgs = current.msgs.slice(-60);
+      saveChats();
+      const clean = answer.replace(/\[\[[^\]]*\]\]/g, "").trim() || "Certo, Lord.";
+      wait.textContent = clean + "\n\n— " + NAMES[p] + " · " + model.replace("models/", "");
+      if (window.Susu && voiceOn) Susu.speak(clean);
+      const cmd = answer.match(/\[\[(ALARME|TIMER|ABRIR) ([^\]]+)\]\]/);
+      if (cmd && window.Susu) Susu.run(cmd[1], cmd[2].trim());
+      busy = false;
+      return;
+    } catch (e) {
+      cooldown[p] = Date.now() + 60000;
+      fails.push(NAMES[p] + ": " + e.message);
+    }
+  }
+  wait.textContent = "Não consegui, Lord.\n" + fails.join("\n");
+  busy = false;
 };
 
-try { $("key").value = localStorage.getItem("key") || ""; } catch (e) {}
+const hour = new Date().getHours();
+$("hello").textContent = (hour >= 5 && hour < 12 ? "Bom dia" : hour >= 12 && hour < 18 ? "Boa tarde" : "Boa noite") + ", Lord";
+voiceLabel();
+for (const p in NAMES) $("k_" + p).value = read("k_" + p) || "";
+if (!$("k_gemini").value) $("k_gemini").value = read("key") || "";
+if (Object.keys(NAMES).some(key)) connect();
 </script>
 </body>
 </html>
