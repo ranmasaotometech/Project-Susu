@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Susu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#eee;font:16px sans-serif;display:flex;flex-direction:column;height:100dvh}
+header,form{padding:10px;display:flex;gap:6px;flex-wrap:wrap;background:#1c1c1c}
+input,select,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#eee}
+button{background:#2e7d32;border:0}
+#key,#model{flex:1;min-width:0}
+#chat{flex:1;overflow:auto;padding:10px}
+.m{white-space:pre-wrap;padding:10px;border-radius:10px;margin:6px 0;background:#262626}
+.u{background:#1b3a1e}
+textarea{flex:1;min-width:0;resize:none}
+</style>
+</head>
+<body>
+<header><strong style="width:100%">Project Susu</strong>
+<input id="key" type="password" placeholder="Cole sua chave do Gemini">
+<button id="connect" type="button">Conectar</button>
+<select id="model"></select>
+</header>
+<div id="chat"></div>
+<form id="f">
+<textarea id="text" rows="2" placeholder="Escreva ou cole o erro do mod"></textarea>
+<button>Enviar</button>
+</form>
+<script>
+const API = "https://generativelanguage.googleapis.com/v1beta/";
+const SYSTEM = "Você é a Project Susu, assistente pessoal do usuário. Quando ele mandar, faça direto o que estiver ao seu alcance, sem enrolar. Recuse o que for perigoso ou ilegal e avise antes de algo que apague dados ou gaste dinheiro. Responda em português, direto ao ponto. Ajude com mods de Minecraft (instalação e erros) e tarefas diárias. Você não controla o celular: oriente passo a passo. Lembre de fazer cópia dos mundos antes de mexer.";
+const $ = id => document.getElementById(id);
+let history = [];
+
+function show(text, cls) {
+  const d = document.createElement("div");
+  d.className = "m " + (cls || "");
+  d.textContent = text;
+  $("chat").appendChild(d);
+  $("chat").scrollTop = $("chat").scrollHeight;
+  return d;
+}
+
+async function call(path, body) {
+  const r = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    headers: {"x-goog-api-key": $("key").value.trim(), "Content-Type": "application/json"},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || r.status);
+  return j;
+}
+
+$("connect").onclick = async () => {
+  try {
+    const j = await call("models?pageSize=200");
+    const list = j.models.filter(m => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash") && !/image|tts|audio|live/.test(m.name));
+    $("model").replaceChildren(...list.reverse().map(m => new Option(m.displayName, m.name)));
+    try { localStorage.setItem("key", $("key").value.trim()); } catch (e) {}
+    show("Conectado. Se um modelo der erro, escolha outro na lista.");
+  } catch (e) { show("Erro: " + e.message); }
+};
+
+$("f").onsubmit = async ev => {
+  ev.preventDefault();
+  const text = $("text").value.trim();
+  if (!text) return;
+  if (!$("model").value) return show("Primeiro toque em Conectar.");
+  $("text").value = "";
+  show(text, "u");
+  const wait = show("Pensando...");
+  const turn = {role: "user", parts: [{text}]};
+  try {
+    const j = await call($("model").value + ":generateContent", {
+      systemInstruction: {parts: [{text: SYSTEM}]},
+      contents: [...history, turn]
+    });
+    const answer = j.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "Sem resposta.";
+    history.push(turn, {role: "model", parts: [{text: answer}]});
+    wait.textContent = answer;
+  } catch (e) { wait.textContent = "Erro: " + e.message; }
+};
+
+try { $("key").value = localStorage.getItem("key") || ""; } catch (e) {}
+</script>
+</body>
+</html>
