@@ -1,0 +1,85 @@
+name: Criar APK da Susu
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Montar o projeto
+        run: |
+          mkdir -p app/src/main/java/com/susu/app app/src/main/assets
+          cp index.html app/src/main/assets/
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+            namespace 'com.susu.app'
+            compileSdk 35
+            defaultConfig {
+              applicationId 'com.susu.app'
+              minSdk 26
+              targetSdk 34
+              versionCode 1
+              versionName '1.0'
+            }
+          }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="Project Susu" android:allowBackup="false"
+                android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true"
+                  android:windowSoftInputMode="adjustResize"
+                  android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/com/susu/app/MainActivity.java <<'EOF'
+          package com.susu.app;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import java.io.InputStream;
+          import java.util.Scanner;
+
+          public class MainActivity extends Activity {
+            @Override
+            protected void onCreate(Bundle state) {
+              super.onCreate(state);
+              WebView web = new WebView(this);
+              web.getSettings().setJavaScriptEnabled(true);
+              web.getSettings().setDomStorageEnabled(true);
+              setContentView(web);
+              try (InputStream in = getAssets().open("index.html");
+                   Scanner s = new Scanner(in, "UTF-8").useDelimiter("\\A")) {
+                web.loadDataWithBaseURL("https://susu.invalid/", s.next(), "text/html", "UTF-8", null);
+              } catch (Exception e) {
+                web.loadData("Erro ao abrir a Susu", "text/plain", "UTF-8");
+              }
+            }
+          }
+          EOF
+      - name: Compilar
+        run: gradle :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: project-susu-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
